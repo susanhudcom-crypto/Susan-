@@ -20,7 +20,11 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $PSNativeCommandUseErrorActionPreference = $true
-          Expand-Archive susan-music.zip -DestinationPath src
+          Write-Host "Files in the repo:"; Get-ChildItem -Name
+          $zip = Get-ChildItem -File -Filter "*music*.zip" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+          if (-not $zip) { throw "susan-music.zip is not in the repo. Upload it on the Code page, then run again." }
+          Write-Host "Using $($zip.Name)"
+          Expand-Archive -LiteralPath $zip.FullName -DestinationPath src
           $sdk = $env:ANDROID_HOME
           & "$sdk\cmdline-tools\latest\bin\sdkmanager.bat" "build-tools;35.0.0" "platforms;android-35"
           $tc = "$env:RUNNER_TEMP\toolchain"
